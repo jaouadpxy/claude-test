@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cloud Test Report</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #131a33;
+    --accent: #6ea8ff;
+    --accent-2: #8affc1;
+    --text: #e6ecff;
+    --muted: #97a1c4;
+    --border: #243056;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(1200px 600px at 80% -10%, #1d2a5c 0%, transparent 60%),
+                radial-gradient(800px 400px at -10% 110%, #1a3b4e 0%, transparent 60%),
+                var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  header {
+    padding: 24px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo { font-weight: 700; letter-spacing: 0.5px; }
+  .logo span { color: var(--accent); }
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    margin-left: 24px;
+    font-size: 14px;
+  }
+  nav a:hover { color: var(--text); }
+
+  main {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 80px 24px 40px;
+    text-align: center;
+  }
+  h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    margin: 0 0 16px;
+    line-height: 1.1;
+  }
+  h1 .grad {
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .lede {
+    color: var(--muted);
+    font-size: 1.1rem;
+    max-width: 640px;
+    margin: 0 auto 40px;
+  }
+  .cta-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 48px;
+  }
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    padding: 12px 22px;
+    font-size: 15px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    transition: transform 0.05s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  button:active { transform: translateY(1px); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #4f7fff);
+    color: white;
+    border-color: transparent;
+  }
+  .btn-primary:hover { filter: brightness(1.1); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+  }
+  .btn-ghost:hover { border-color: var(--accent); }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    text-align: left;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .panel-head h2 {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+  .badge {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #1f2a52;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .badge.ok { background: rgba(138, 255, 193, 0.12); color: var(--accent-2); border-color: rgba(138,255,193,0.3); }
+  .badge.run { background: rgba(110, 168, 255, 0.12); color: var(--accent); border-color: rgba(110,168,255,0.3); }
+
+  pre {
+    background: #0a0f24;
+    color: #cbd4ee;
+    padding: 16px;
+    border-radius: 8px;
+    margin: 0;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.5;
+    border: 1px solid var(--border);
+    min-height: 120px;
+  }
+  .muted { color: var(--muted); }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    padding: 40px 20px;
+  }
+  .spinner {
+    display: inline-block;
+    width: 12px; height: 12px;
+    border: 2px solid var(--muted);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+  <header>
+    <div class="logo">Cloud<span>Test</span></div>
+    <nav>
+      <a href="#">Docs</a>
+      <a href="#">Reports</a>
+      <a href="#">Settings</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Run tests in the cloud, <span class="grad">see the outcome instantly.</span></h1>
+    <p class="lede">
+      Spin up an isolated environment, execute your suite, and review a clean report.
+      Try an empty run below to preview the output without touching your codebase.
+    </p>
+
+    <div class="cta-row">
+      <button class="btn-primary" id="run-empty">Run empty test</button>
+      <button class="btn-ghost" id="reset">Reset</button>
+    </div>
+
+    <section class="panel" aria-live="polite">
+      <div class="panel-head">
+        <h2>Outcome</h2>
+        <span class="badge" id="status">Idle</span>
+      </div>
+      <pre id="output">No run yet. Press "Run empty test" to see the outcome.</pre>
+    </section>
+  </main>
+
+  <footer>Cloud Test Report &middot; preview build</footer>
+
+  <script>
+    const runBtn = document.getElementById('run-empty');
+    const resetBtn = document.getElementById('reset');
+    const output = document.getElementById('output');
+    const status = document.getElementById('status');
+
+    const INITIAL = 'No run yet. Press "Run empty test" to see the outcome.';
+
+    function setStatus(text, cls) {
+      status.textContent = text;
+      status.className = 'badge' + (cls ? ' ' + cls : '');
+    }
+
+    async function runEmpty() {
+      runBtn.disabled = true;
+      setStatus('Running', 'run');
+      output.textContent = '';
+
+      const steps = [
+        '[setup]   provisioning sandbox...',
+        '[setup]   sandbox ready (node v20.11.0)',
+        '[collect] discovering tests... 0 found',
+        '[run]     executing suite (empty)',
+        '[run]     no tests to run',
+        '[teardown] cleaning up sandbox',
+        '',
+        'Summary:',
+        '  tests:    0 passed, 0 failed, 0 skipped',
+        '  duration: 0.42s',
+        '  status:   OK (empty run)',
+      ];
+
+      for (const line of steps) {
+        await new Promise(r => setTimeout(r, 180));
+        output.textContent += line + '\n';
+      }
+
+      setStatus('Passed', 'ok');
+      runBtn.disabled = false;
+    }
+
+    function reset() {
+      output.textContent = INITIAL;
+      setStatus('Idle');
+    }
+
+    runBtn.addEventListener('click', runEmpty);
+    resetBtn.addEventListener('click', reset);
+  </script>
+</body>
+</html>
